@@ -137,11 +137,12 @@ def curve(ax, data, method, group="model", metric="rmse_um"):
     ax.plot(rows.K, rows[metric], **style(method), zorder=layer(method))
 
 
-def legend(fig, methods, y, ncol, x=90, labels=None):
+def legend(fig, methods, y, ncol, x=90, labels=None, fontsize=None, labelspacing=.4):
     names = labels or {}
     handles = [Line2D([], [], **style(m, names.get(m))) for m in methods]
     fig.legend(handles=handles, ncols=ncol, loc="upper center", bbox_to_anchor=position(fig, x, y),
-               borderaxespad=0, columnspacing=1.1, handletextpad=.45, handlelength=2.15, labelspacing=.4)
+               borderaxespad=0, columnspacing=1.1, handletextpad=.45, handlelength=2.15,
+               fontsize=fontsize, labelspacing=labelspacing)
 
 
 def budget(ax, sequential=False):
@@ -179,9 +180,10 @@ def design_benchmark():
     historical = historical.groupby(["model", "K"], as_index=False)[metrics].mean()
     data = pd.concat([current, historical], ignore_index=True)
     fig = canvas(82)
-    legend(fig, DESIGN_METHODS, 80.5, 4, labels={OURS: "UPS-HGP (Ours)"})
-    panel(fig, 4, 62.9, "a", "Four-material macro RMSE")
-    panel(fig, 76, 62.9, "b", r"Accuracy and calibration at $K=5$")
+    legend(fig, DESIGN_METHODS, 80.5, 4, labels={OURS: "UPS-HGP (Ours)"},
+           fontsize=8.9, labelspacing=.20)
+    panel(fig, 4, 64.5, "a", "Four-material macro RMSE")
+    panel(fig, 76, 64.5, "b", r"Accuracy and calibration at $K=5$")
     a = axis(fig, 15, 16.4, 53, 41)
     b = axis(fig, 88.5, 16.4, 54.5, 41)
     for method in DESIGN_METHODS:
@@ -306,8 +308,9 @@ def active_factorial():
     drop = 100 * (ours / baseline - 1)
     a.annotate("", xy=(5.11, baseline), xytext=(5.11, ours),
                arrowprops=dict(arrowstyle="<->", color=NAVY, lw=.9, shrinkA=3, shrinkB=3, mutation_scale=8))
-    a.text(5.35, (baseline + ours) / 2 + .4, f"{drop:.1f}%".replace("-", "−"), color=NAVY, weight="bold",
-           bbox=dict(facecolor="white", edgecolor="none", pad=1.0), va="center", zorder=6)
+    reduction = f"{drop:.1f}%".replace("-", "−")
+    a.text(5.48, (baseline + ours) / 2, f"{reduction}\n{baseline:.2f} → {ours:.2f} μm",
+           color=NAVY, weight="bold", fontsize=8.3, linespacing=1.05, va="center", zorder=6)
 
     comparisons = [
         ("Physical weighting\n(Delta − Log)", "delta_minus_log", 1),

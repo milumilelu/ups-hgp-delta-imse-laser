@@ -108,7 +108,7 @@ def panel_a(ax):
     arrow(ax, (40.75, 72.16), (40.75, 69.74), solid=True, size=6)
     label(ax, 40.75, 68.16, "5D physical loads", 8.25, weight="bold")
     label(ax, 40.75, 64.90, r"$\mathbf{x}(\mathbf{u})\in\mathbb{R}^{5}$", 8.5)
-    label(ax, 30.1, 60.15, "Cold-start: 2–3 sources, 5–10 target cuts", 7.65, color=SECONDARY)
+    label(ax, 30.1, 60.15, "Early trials: 2–3 sources, 5–10 target cuts", 7.65, color=SECONDARY)
 
     section(ax, 3.7, 13.0, 52.8, 42.80, BLUE_EDGE, "#DEEDF9")
     label(ax, 30.1, 53.44, "Cross-Material Thermal Kernel", 8.75, weight="bold")
@@ -117,7 +117,7 @@ def panel_a(ax):
     label(ax, 17.8, 44.65, r"AlSiC · SiC · ZrO$_2$", 7.9)
     label(ax, 43.05, 44.65, "CFRP", 7.9)
 
-    inorganic = np.array([(10.55, 36.10), (22.8, 40.06), (22.8, 32.18)])
+    inorganic = np.array([(10.55, 36.10), (22.8, 40.06), (22.8, 33.52)])
     target = np.array([43.05, 36.1])
     positions = [*inorganic, target]
     for start, stop in zip(inorganic, np.roll(inorganic, -1, axis=0)):
@@ -132,60 +132,61 @@ def panel_a(ax):
     for i, xy in enumerate(positions):
         ax.add_patch(Circle(xy, 1.68 if i == 3 else 1.5, fc="#DDEDD8" if i == 3 else "#D8EBFA",
                             ec=GREEN if i == 3 else BLUE, lw=.84, zorder=4))
-    label(ax, 11.5, 32.05, r"$k_{\mathrm{th}}(d_{\mathrm{th}})$", 8.55, color=BLUE)
-    arrow(ax, (43.05, 34.20), (43.05, 30.60), color=GREEN, size=7.1)
+    label(ax, 11.5, 32.85, r"$k_{\mathrm{th}}(d_{\mathrm{th}})$", 8.55, color=BLUE)
+    arrow(ax, (43.05, 34.20), (43.05, 31.77), color=GREEN, size=7.1)
 
-    box(ax, 4.95, 14.12, 50.3, 16.20, "#EBF5E6", GREEN_EDGE)
-    label(ax, 30.1, 28.22, "Proposition 1 · Zero added parameters", 7.5, weight="bold", color="#386530")
-    label(ax, 30.1, 24.85, r"$\bar{\mathbf{k}}_{tS}=\mathbf{K}_S\mathbf{w}$", 8.65)
-    label(ax, 30.1, 21.20, r"$S(\mathbf{w})=1-\mathbf{w}^{\top}\mathbf{K}_S\mathbf{w}>0$", 8.45)
-    label(ax, 30.1, 16.9, "Positive-definite\nRedundancy-aware variance", 7.5,
+    box(ax, 4.95, 13.65, 50.3, 17.90, "#EBF5E6", GREEN_EDGE)
+    label(ax, 30.1, 28.48, "Proposition 1 ·\nZero added similarity parameters", 7.5,
+          weight="bold", color="#386530", linespacing=1.0)
+    label(ax, 30.1, 23.66, r"$\bar{\mathbf{k}}_{tS}=\mathbf{K}_S\mathbf{w}$", 8.65)
+    label(ax, 30.1, 20.13, r"$S(\mathbf{w})=1-\mathbf{w}^{\top}\mathbf{K}_S\mathbf{w}>0$", 8.45)
+    label(ax, 30.1, 16.14, "Positive-definite\nRedundancy-aware variance", 7.5,
           linespacing=1.02, color=SECONDARY)
 
 
 def panel_b(ax, update):
     section(ax, 65.5, 62.0, 50.95, 21.2, TEAL_EDGE, "#D9EEF0")
     badge(ax, 67.02, 80.8, 10.55, "Offline", BLUE)
-    label(ax, 79.45, 80.8, "Source Freezing", 8.45, weight="bold", ha="left")
+    label(ax, 79.45, 80.8, "Source Freezing", 9.25, weight="bold", ha="left")
     cards = [(66.68, 13.94, "#E8F2FA", BLUE_EDGE), (83.74, 15.88, "#E7F4F3", TEAL_EDGE),
              (102.68, 12.54, "#E8F2FA", BLUE_EDGE)]
     for x, width, face, edge in cards:
         box(ax, x, 65.84, width, 11.75, face, edge, radius=1.23)
-    label(ax, 73.65, 74.6, "Source\nlibrary", 7.75, weight="bold", linespacing=1.01)
-    label(ax, 73.65, 68.5, r"$\mathcal{D}_S$", 8.65)
-    label(ax, 91.68, 74.7, "Freeze GP", 8.0, weight="bold")
-    label(ax, 91.68, 69.78, r"$\hat{\boldsymbol{\theta}}_S$", 9.1)
-    label(ax, 108.95, 74.3, "Base\nprior", 7.65, weight="bold", linespacing=1.02)
-    label(ax, 108.95, 68.6, r"$(m_S,K_S)$", 8.15)
+    label(ax, 73.65, 74.5, "Source\nlibrary", 8.55, weight="bold", linespacing=1.0)
+    label(ax, 73.65, 68.35, r"$\mathcal{D}_S$", 9.45)
+    label(ax, 91.68, 74.7, "Freeze GP", 8.8, weight="bold")
+    label(ax, 91.68, 69.78, r"$\hat{\boldsymbol{\theta}}_S$", 9.9)
+    label(ax, 108.95, 74.4, "Base\nprior", 8.45, weight="bold", linespacing=1.0)
+    label(ax, 108.95, 68.35, r"$(m_S,K_S)$", 8.95)
     arrow(ax, (80.77, 71.83), (83.56, 71.83), solid=True, size=6.8)
     arrow(ax, (99.77, 71.83), (102.5, 71.83), solid=True, size=6.8)
-    label(ax, 73.65, 63.66, r"$M=2$–$3$", 7.6, color=SECONDARY)
-    label(ax, 92.5, 63.66, "7 hyperparameters", 7.6, color=SECONDARY)
+    label(ax, 73.65, 63.66, r"$M=2$–$3$", 8.4, color=SECONDARY)
+    label(ax, 95.15, 63.66, "7 hyperparameters", 8.4, color=SECONDARY)
     arrow(ax, (108.95, 61.80), (108.95, 59.97), size=5.25, solid=True)
 
     section(ax, 65.5, 13.0, 50.95, 46.8, TEAL_EDGE, "#D9EEF0")
     badge(ax, 67.02, 57.36, 10.55, "Online", TEAL)
-    label(ax, 79.45, 57.36, "Target Calibration", 8.45, weight="bold", ha="left")
-    box(ax, 83.65, 49.71, 31.58, 3.84, "#DBEEF0", radius=1.75)
-    label(ax, 99.44, 51.63, f"{update:.2f} ms posterior update", 7.55, color="#17616C")
+    label(ax, 79.45, 57.36, "Target Calibration", 9.25, weight="bold", ha="left")
+    box(ax, 84.21, 49.36, 31.02, 4.39, "#DBEEF0", radius=1.75)
+    label(ax, 99.72, 51.56, f"Update · {update:.2f} ms", 8.35, color="#17616C")
 
-    box(ax, 66.95, 41.30, 15.38, 12.28, "#E7F4F3", TEAL_EDGE, radius=1.22)
-    label(ax, 74.64, 51.13, "Target cuts", 7.55, weight="bold")
-    label(ax, 74.64, 47.18, r"$\mathcal{D}_t$", 9)
-    label(ax, 74.64, 43.22, r"$K=5$–$10$", 7.75, color=SECONDARY)
-    box(ax, 66.95, 31.20, 15.38, 8.10, "#E7F4F3", TEAL_EDGE, radius=1.22)
-    label(ax, 74.64, 37.36, "PC prior on", 7.5, weight="bold")
-    label(ax, 74.64, 33.64, r"$\sigma_{\eta,t}$", 8.55)
-    box(ax, 66.65, 19.55, 16.18, 9.05, "#DFEFEF", TEAL_EDGE, radius=1.22)
-    label(ax, 74.74, 24.08, "121-node\n1D\nquadrature", 7.55, weight="bold", linespacing=.95)
-    arrow(ax, (74.64, 31.03), (74.64, 28.80), color=TEAL, solid=True, size=5.85)
-    route(ax, [(82.33, 46.9), (83.86, 46.9), (83.86, 26.55)],
+    box(ax, 66.30, 41.30, 16.59, 12.28, "#E7F4F3", TEAL_EDGE, radius=1.22)
+    label(ax, 74.64, 51.13, "Target cuts", 8.35, weight="bold")
+    label(ax, 74.64, 47.18, r"$\mathcal{D}_t$", 9.8)
+    label(ax, 74.64, 43.22, r"$K=5$–$10$", 8.55, color=SECONDARY)
+    box(ax, 66.30, 31.20, 16.59, 8.10, "#E7F4F3", TEAL_EDGE, radius=1.22)
+    label(ax, 74.64, 37.36, "PC prior on", 8.3, weight="bold")
+    label(ax, 74.64, 33.64, r"$\sigma_{\eta,t}$", 9.35)
+    box(ax, 66.30, 19.51, 16.78, 10.30, "#DFEFEF", TEAL_EDGE, radius=1.22)
+    label(ax, 74.74, 24.66, "121-node\n1D\nquadrature", 8.55, weight="bold", linespacing=.96)
+    arrow(ax, (74.64, 31.03), (74.64, 29.96), color=TEAL, solid=True, size=4.0)
+    route(ax, [(82.89, 46.9), (84.10, 46.9), (84.10, 26.55)],
           [DrawPath.MOVETO, DrawPath.LINETO, DrawPath.LINETO], TEAL, .92)
-    arrow(ax, (83.86, 26.55), (82.83, 26.55), color=TEAL, size=4.55, lw=.87)
+    arrow(ax, (84.10, 26.55), (83.08, 26.55), color=TEAL, size=4.55, lw=.87)
     arrow(ax, (83.0, 22.53), (86.45, 26.03), color=TEAL, size=6.3, solid=True)
 
-    label(ax, 92.3, 46.1, r"$p(\sigma_{\eta,t}\mid\mathcal{D}_t)$", 7.95, color=TEAL)
-    label(ax, 108.32, 46.1, "Mixture", 8.05, weight="bold")
+    label(ax, 93.25, 46.1, r"$p(\sigma_{\eta,t}\mid\mathcal{D}_t)$", 8.95, color=TEAL)
+    label(ax, 108.32, 46.1, "Mixture", 9.05, weight="bold")
     t = np.linspace(0, 1, 150)
     y0 = 26.25
     x = 86.5 + 11.55*t
@@ -195,7 +196,7 @@ def panel_b(ax, update):
     ax.plot(x, y, color=BLUE, lw=1.4)
     arrow(ax, (86.5, y0), (98.80, y0), color=INK, size=4.3, lw=.65)
     arrow(ax, (86.5, y0), (86.5, 41.10), color=INK, size=4.3, lw=.65)
-    label(ax, 92.23, 23.47, r"$\sigma_{\eta,t}$", 7.85)
+    label(ax, 92.23, 23.47, r"$\sigma_{\eta,t}$", 8.85)
 
     x = 102.00 + 12.03*t
     mean = y0 + 1.49 + 10.85*(.2*t+.8/(1+np.exp(-9.5*(t-.52))))
@@ -207,27 +208,27 @@ def panel_b(ax, update):
             ms=3.3, mfc="white", mec=RED, mew=.84, zorder=5)
     arrow(ax, (102.0, y0), (114.78, y0), color=INK, size=4.3, lw=.65)
     arrow(ax, (102.0, y0), (102.0, 41.10), color=INK, size=4.3, lw=.65)
-    label(ax, 100.28, 39.6, r"$\mu_t$", 7.65)
-    label(ax, 108.01, 23.47, r"$x$", 7.85)
+    label(ax, 100.1, 40.65, r"$\mu_t$", 8.65)
+    label(ax, 108.01, 23.47, r"$x$", 8.85)
 
-    box(ax, 68.1, 14.58, 45.7, 4.52, "#F4F9FC", "#C2DAE7", radius=1.3)
-    ax.plot([70.67, 73.47], [16.84, 16.84], lw=1.44, color=BLUE)
-    label(ax, 74.08, 16.84, "Mean", 7.6, ha="left")
-    ax.add_patch(Rectangle((83.31, 16.10), 1.86, 1.48, fc="#D4E9F9", lw=0))
-    label(ax, 85.68, 16.84, "95% CI", 7.6, ha="left")
-    ax.plot(96.27, 16.84, marker="o", ls="none", mfc="white", mec=RED, mew=.87, ms=2.95)
-    label(ax, 97.34, 16.84, "Target cuts", 7.6, ha="left")
+    box(ax, 66.78, 14.20, 48.39, 4.95, "#F4F9FC", "#C2DAE7", radius=1.3)
+    ax.plot([68.95, 71.75], [16.68, 16.68], lw=1.44, color=BLUE)
+    label(ax, 72.45, 16.68, "Mean", 8.6, ha="left")
+    ax.add_patch(Rectangle((82.65, 15.94), 1.86, 1.48, fc="#D4E9F9", lw=0))
+    label(ax, 85.16, 16.68, "95% CI", 8.6, ha="left")
+    ax.plot(97.10, 16.68, marker="o", ls="none", mfc="white", mec=RED, mew=.87, ms=2.95)
+    label(ax, 98.28, 16.68, "Target cuts", 8.6, ha="left")
 
 
 def panel_c(ax, query, total):
     section(ax, 123.7, 42.55, 52.5, 40.65, GREEN_EDGE, "#E4F0DE")
-    label(ax, 149.95, 80.80, "Delta-IMSE Criterion (Prop. 2)", 8.95, weight="bold")
+    label(ax, 149.95, 80.80, "Delta-IMSE Criterion (Prop. 2)", 9.85, weight="bold")
     badge(ax, 152.7, 75.12, 21.8, f"{query:.2f} ms query", GREEN)
-    label(ax, 135.8, 70.00, r"Physical risk $e^{2\mu_t}$", 7.85, weight="bold")
-    label(ax, 163.72, 70.00, "Global leverage", 7.95, weight="bold")
+    label(ax, 137.8, 70.00, r"Physical risk $e^{2\mu_t}$", 8.85, weight="bold")
+    label(ax, 163.72, 70.00, "Global leverage", 8.95, weight="bold")
     label(ax, 149.47, 61.4, r"$\times$", 13, color=GREEN)
 
-    y0, y1 = 55.65, 66.70
+    y0, y1 = 56.55, 67.15
     u = np.linspace(0, 1, 140)
     x = 126.05 + 18.79*u
     ax.add_patch(Rectangle((126.05, y0), 9.395, y1-y0, fc="#E9F3FA", lw=0))
@@ -237,9 +238,9 @@ def panel_c(ax, query, total):
     ax.fill_between(x, y0, risk, color="#C5E0C2", lw=0)
     ax.plot(x, risk, lw=1.43, color=GREEN)
     arrow(ax, (126.05, y0), (145.16, y0), color=INK, size=4.25, lw=.67)
-    arrow(ax, (126.05, y0), (126.05, 67.08), color=INK, size=4.25, lw=.67)
-    label(ax, 130.7, 53.81, "Shallow", 7.55, color=SECONDARY)
-    label(ax, 140.28, 53.81, "Deep", 7.55, color=SECONDARY)
+    arrow(ax, (126.05, y0), (126.05, 67.55), color=INK, size=4.25, lw=.67)
+    label(ax, 130.0, 54.48, "Shallow", 8.35, color=SECONDARY)
+    label(ax, 141.0, 54.48, "Deep", 8.35, color=SECONDARY)
 
     pool = np.array([(155.2, 65.15), (160.15, 66.57), (167.21, 66.40), (172.25, 64.30),
                      (172.16, 58.63), (166.59, 56.3), (159.8, 56.75), (154.91, 59.52)])
@@ -248,29 +249,29 @@ def panel_c(ax, query, total):
         ax.plot(*zip(c, point), color="#7DA1BD", lw=.89, zorder=2)
         ax.add_patch(Circle(point, .77, fc="#CDE3F4", ec=BLUE, lw=.67, zorder=3))
     ax.add_patch(Circle(c, 1.03, fc=RED, ec="white", lw=.78, zorder=5))
-    label(ax, 165.32, 62.97, r"$x_c$", 7.55, ha="left",
+    label(ax, 165.32, 62.97, r"$x_c$", 8.35, ha="left",
           color=RED, bbox=dict(fc="white", ec="none", pad=.7), zorder=5)
-    label(ax, 163.55, 53.84, r"Pool-wide $V_t(x,x_c)^2$", 7.5, color=SECONDARY)
+    label(ax, 162.65, 54.40, r"Pool-wide $V_t(x,x_c)^2$", 8.3, color=SECONDARY)
 
-    box(ax, 124.54, 43.14, 50.82, 9.12, "#ECF5E7", GREEN_EDGE, radius=1.18, lw=.62)
-    label(ax, 149.95, 48.92,
+    box(ax, 124.11, 42.99, 51.68, 9.70, "#ECF5E7", GREEN_EDGE, radius=1.18, lw=.62)
+    label(ax, 149.95, 48.88,
           r"$\alpha_{\mathrm{IMSE}}(x_c)=\sum_{x\in\mathcal{X}_{\mathrm{pool}}}e^{2\mu_t(x)}"
-          r"\frac{V_t(x,x_c)^2}{V_t(x_c,x_c)+\hat{\sigma}_{\varepsilon}^{\,2}}$", 7.95)
-    label(ax, 149.95, 44.55, "Shift-invariant, tail-robust risk surrogate", 7.55, color=SECONDARY)
+          r"\frac{V_t(x,x_c)^2}{V_t(x_c,x_c)+\hat{\sigma}_{\varepsilon}^{\,2}}$", 8.95)
+    label(ax, 149.95, 44.47, "Shift-invariant, tail-robust surrogate", 8.55, color=SECONDARY)
 
     section(ax, 123.7, 21.6, 52.5, 19.55, GREEN_EDGE, "#E4F0DE")
-    label(ax, 149.95, 38.80, "Sequential Replay Loop", 8.6, weight="bold")
-    box(ax, 124.62, 26.92, 25.25, 9.15, "#F9E8E9", "#CF8A93", radius=1.30)
-    label(ax, 137.245, 33.53, "Select", 7.9, weight="bold", color=RED)
-    label(ax, 137.245, 29.62, r"$x_c^*=\arg\max\alpha_{\mathrm{IMSE}}$", 7.55)
+    label(ax, 149.95, 38.80, "Sequential Replay Loop", 9.4, weight="bold")
+    box(ax, 124.62, 26.49, 25.25, 10.18, "#F9E8E9", "#CF8A93", radius=1.30)
+    label(ax, 137.245, 33.55, r"Select $x_c^*$", 8.7, weight="bold", color=RED)
+    label(ax, 137.245, 29.63, r"$\arg\max\alpha_{\mathrm{IMSE}}$", 8.45)
     arrow(ax, (150.08, 31.44), (152.60, 31.44), size=6.5, solid=True)
-    box(ax, 152.82, 26.92, 21.10, 9.15, "#E8F4EE", GREEN_EDGE, radius=1.30)
-    label(ax, 163.37, 31.47, "Reveal\npre-measured\ndepth", 7.5, linespacing=.96)
-    label(ax, 149.56, 24.03, f"Retrospective replay · ~{total:.1f} ms/step", 7.85, color="#366F43", weight="bold")
+    box(ax, 152.82, 26.49, 21.10, 10.18, "#E8F4EE", GREEN_EDGE, radius=1.30)
+    label(ax, 163.37, 31.58, "Reveal\npre-measured\ndepth", 8.5, linespacing=.96)
+    label(ax, 149.56, 24.02, f"Retrospective · ~{total:.1f} ms/step", 8.65, color="#366F43", weight="bold")
 
-    box(ax, 124.95, 12.99, 48.3, 6.75, "#F7F9FB", FUTURE, lw=.83, ls=(0, (3, 2)))
-    label(ax, 149.1, 17.76, "Future deployment", 7.75, color=SECONDARY, weight="bold")
-    label(ax, 149.1, 14.97, "live CNC + in-situ OCT", 7.7, color=SECONDARY)
+    box(ax, 124.95, 12.85, 48.3, 7.40, "#F7F9FB", FUTURE, lw=.83, ls=(0, (3, 2)))
+    label(ax, 149.1, 18.02, "Future deployment", 8.55, color=SECONDARY, weight="bold")
+    label(ax, 149.1, 14.95, "live CNC + in-situ OCT", 8.5, color=SECONDARY)
 
 
 def draw(update, query):
@@ -303,7 +304,7 @@ def draw(update, query):
            DrawPath.MOVETO, DrawPath.LINETO,
            DrawPath.CURVE4, DrawPath.CURVE4, DrawPath.CURVE4, DrawPath.LINETO],
           BLUE, 1.74)
-    arrow(ax, (63.85, 47.18), (66.95, 47.18), size=7.5, solid=True)
+    arrow(ax, (63.85, 47.18), (66.30, 47.18), size=7.0, solid=True)
     box(ax, 89.0, 2.29, 62.0, 5.80, "#E7F1F9", BLUE_EDGE, radius=2.4, lw=.67)
     label(ax, 120.0, 5.19,
           r"$\mathcal{D}_t^{(k)}\leftarrow\mathcal{D}_t^{(k-1)}\cup\{(x_c^*,y_k)\}$",

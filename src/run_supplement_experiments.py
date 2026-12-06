@@ -1,11 +1,12 @@
-"""Run the five supplement experiments on the frozen Pack B–E benchmark."""
+"""Run the supplementary S1–S6 diagnostics."""
 
-import json
+import argparse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.optimize import minimize_scalar
 from scipy.special import logsumexp, ndtr, ndtri
 from scipy.stats import qmc, spearmanr
 from threadpoolctl import threadpool_limits
@@ -27,6 +28,7 @@ from .pack_e_runner import WORK, data_inputs, read
 from .plan_c_stage0_contract import BUDGETS, INORGANIC, MAT
 from .plan_c_stage0_contract import direct_features, labels, sources
 from .plan_c_stage1_gp import standardized
+from .process_features import W0_UM, prepare
 
 PACK_D = OUTPUTS / "pack_d_20261125"
 PACK_E = OUTPUTS / "pack_e_20261125"
@@ -43,6 +45,76 @@ PRIMARY = ["rmse_um", "deep_rmse_um", "picp_95", "log_nll"]
 DEEP = ["deep_picp_95", "deep_rel_width_95", "deep_bias_um"]
 POINT = ["rmse_um", "deep_rmse_um", "deep_bias_um", "overall_bias_um"]
 Z95 = ndtri(.975)
+
+
+def first_pass_pair():
+    slots = pd.read_csv(DATA / "e0_canonical_slots.csv")
+    pair = slots.query(
+        "material == 'ZrO2' and session == 'zro2_60_pass' and N == 1 and tau_fs == 1000 and f_kHz == 40"
+    ).sort_values("h_um")
+    return prepare(pair)
+
+
+def periodic_area_field(row, phase_nodes):
+    # The first nonconstant along-scan harmonic is below 2e-88 for this pair.
+    phase = (np.arange(phase_nodes) + .5) / phase_nodes
+    harmonic = np.arange(1, 17)
+    coefficient = np.exp(-np.pi**2 * W0_UM**2 * harmonic**2 / (2 * row.h_um**2))
+    normalized = 1 + 2 * np.sum(coefficient[:, None] *
+                                np.cos(2 * np.pi * harmonic[:, None] * phase), axis=0)
+    return row.q_pass_J_cm2 * normalized
+
+
+def survival_bound(field_a, field_b):
+    thresholds = np.unique(np.r_[field_a, field_b])
+    count_a = len(field_a) - np.searchsorted(np.sort(field_a), thresholds, side="right")
+    count_b = len(field_b) - np.searchsorted(np.sort(field_b), thresholds, side="right")
+    active = count_a > 0
+    ratio = (count_b[active] / len(field_b)) / (count_a[active] / len(field_a))
+    index = np.argmin(ratio)
+    return min(1.0, float(ratio[index])), float(thresholds[active][index])
+
+
+def first_pass_capacity():
+    pair = first_pass_pair()
+    field_a, field_b = [periodic_area_field(row, 16384) for row in pair.itertuples()]
+    monotone_bound, monotone_threshold = survival_bound(field_a, field_b)
+    log_a, log_b = np.log(field_a), np.log(field_b)
+
+    def threshold_ratio(log_threshold):
+        epsilon = .25
+        a = (epsilon * np.logaddexp(0, (log_a - log_threshold) / epsilon)).mean()
+        b = (epsilon * np.logaddexp(0, (log_b - log_threshold) / epsilon)).mean()
+        return b / a
+
+    log_thresholds = np.linspace(-20, 25, 1001)
+    index = np.argmin([threshold_ratio(value) for value in log_thresholds])
+    fit = minimize_scalar(threshold_ratio, bounds=(log_thresholds[index - 1], log_thresholds[index + 1]),
+                          method="bounded")
+    observed = pair.depth_um.iloc[1] / pair.depth_um.iloc[0]
+    return dict(
+        contrast="ZrO2, zro2_60_pass, tau1000fs, f40kHz; A(h6,v25), B(h10,v15)",
+        observed_depth_ratio_B_over_A=observed,
+        soft_log_minimum_ratio_area_integral=fit.fun,
+        soft_log_threshold_at_minimum_J_cm2=np.exp(fit.x),
+        monotone_nonnegative_response_ratio_lower_bound=monotone_bound,
+        monotone_bound_threshold_J_cm2=monotone_threshold,
+        minimum_two_point_log_RMSE_soft_log=.5 * np.log(fit.fun / observed),
+        minimum_two_point_log_RMSE_any_monotone=.5 * np.log(monotone_bound / observed),
+        first_pass_scale_ratio_B_over_A_required_at_most=observed / fit.fun,
+    )
+
+
+def print_phase_grid(phase_counts):
+    pair = first_pass_pair()
+    previous = None
+    print("N_phi,lower_bound,difference_from_previous")
+    for nodes in phase_counts:
+        fields = [periodic_area_field(row, nodes) for row in pair.itertuples()]
+        bound, _ = survival_bound(*fields)
+        difference = "" if previous is None else f"{bound - previous:+.16f}"
+        print(f"{nodes},{bound:.16f},{difference}")
+        previous = bound
 
 
 def write(name, table):
@@ -651,7 +723,7 @@ def report(t1, paired, calibration, diagnostics, deep, decision, rank, integrati
                   f"（{len(ladder)} 条指标记录）。差值为 UPS-HGP 减对应基线。", ""])
     table(full_pairs[full_pairs.metric == "rmse_um"], ["view", "K", "reference", "delta", "ci_low", "ci_high"])
 
-    capacity = json.loads((REPLAY / "first_pass_capacity.json").read_text("utf8"))
+    capacity = first_pass_capacity()
     section("6. 执行异常与数值说明",
             f"源优化没有成功起点而回退至有限目标值的情形为 {len(fallbacks)} 次。"
             + (" 涉及 " + "、".join(fallbacks) + "。" if fallbacks else ""),
@@ -774,5 +846,12 @@ def main():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--s1-phase-grid", nargs="+", type=int, metavar="N_PHI",
+                        help="print the S1 survival bound at each phase resolution")
+    args = parser.parse_args()
     with threadpool_limits(limits=1):
-        main()
+        if args.s1_phase_grid:
+            print_phase_grid(args.s1_phase_grid)
+        else:
+            main()

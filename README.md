@@ -37,7 +37,7 @@ python -m src.pack_e_runner fit
 python -m src.pack_e_runner evaluate
 ```
 
-Run these commands in order. The first pair fits and evaluates UPS-HGP, its sensitivity settings, and its active calibration policies. The second pair evaluates the additional GP and tree baselines and the log-scale acquisition comparison. The earlier comparison methods use the archived per-draw scores in `data/replay/historical_scores.csv.gz`.
+Run these commands in order. The first pair fits and evaluates UPS-HGP, its sensitivity settings, and its active calibration policies. The second pair fits and evaluates the additional transfer baselines and runs the log-scale acquisition comparison.
 
 | Protocol | Evaluation | Result tables |
 | --- | --- | --- |
@@ -46,6 +46,12 @@ Run these commands in order. The first pair fits and evaluates UPS-HGP, its sens
 | 3. Cross-regime extrapolation and sensitivity | 50 design draws to predict 191 disjoint ladder grooves, with thermal kernel length-scale sensitivity | `outputs/pack_d_20261125/d1_ladder_*.csv` and `outputs/pack_e_20261125/e2_ladder_*.csv` |
 
 The forecast caches can occupy several gigabytes. Measured runtimes depend on the local machine.
+
+### Reproducibility Scope (Fresh Refit vs. Frozen Historical Scores)
+
+**Fresh refit.** The commands above refit UPS-HGP from the measurements in `data/e0_canonical_slots.csv` and the inorganic thermal references. They rerun Protocol 1 (in-window prediction), Protocol 2 (active replay with Delta-IMSE and the acquisition comparisons), and Protocol 3 (disjoint ladder extrapolation and thermal length-scale sensitivity). They also refit MFGP-TL, LVGP, AT-GP, and TrAdaBoost.R2 for the in-window and ladder comparisons. The supplement runner recomputes the S1–S6 diagnostics, including the raw-log versus physical-load ablation, calibration, point prediction rules, acquisition sensitivity, and thermal and prior perturbations. S1 also runs on its own before model fitting.
+
+**Frozen historical scores.** The per-draw records in `data/replay/historical_scores.csv.gz` cover the earlier target-only GP (raw-log and physical features), raw-log SVR, Naive Pooled GP, MTGP (raw-log and physical features), earlier rigid and adaptive transfer variants, and PS-HGP with its ablations and thermal length-scale settings. These entries are reused as scored comparisons. Where a historical method appears in a paired comparison, its score is matched to the refitted method on the same recorded candidate and held-out conditions, split or draw, and calibration budget. Both sets of scores therefore use the same experimental partitions across protocols.
 
 ### Supplementary diagnostics (S1–S6)
 
@@ -56,6 +62,12 @@ python -m src.run_supplement_experiments
 ```
 
 The script writes diagnostic tables and `SUMMARY_SUPPLEMENT.md` under `outputs/supplement/`.
+
+To print only the S1 survival-function bound for a set of phase grids:
+
+```sh
+python -m src.run_supplement_experiments --s1-phase-grid 8192 16384 32768
+```
 
 | Section | Diagnostic |
 | --- | --- |
