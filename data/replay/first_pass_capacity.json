@@ -1,0 +1,15 @@
+{
+  "contrast": "ZrO2, zro2_60_pass, tau1000fs, f40kHz; A(h6,v25), B(h10,v15)",
+  "observed_depth_ratio_B_over_A": 0.3692407171703547,
+  "soft_log_minimum_ratio_area_integral": 0.8471932539931474,
+  "soft_log_threshold_at_minimum_J_cm2": 889.9767233742634,
+  "soft_log_minimum_ratio_existing_GH32": 0.8470322059988911,
+  "monotone_nonnegative_response_ratio_lower_bound": 0.55029296875,
+  "monotone_bound_threshold_J_cm2": 2762.3746506989255,
+  "minimum_two_point_log_RMSE_soft_log": 0.41524002506943,
+  "minimum_two_point_log_RMSE_any_monotone": 0.19950101272731513,
+  "first_pass_scale_ratio_B_over_A_required_at_most": 0.43584001103642095,
+  "area_method": "16384 uniform y phases, periodic Gaussian Fourier sum; x variation <2e-88 for these pitches",
+  "threshold_search": "1001 log thresholds in [-20,25], scalar refinement at grid minimum; numerical capacity bound",
+  "scope": "same local law at fixed phi0,tau, material; noiseless means and fixed ideal aligned field; one observed exact contrast"
+}
